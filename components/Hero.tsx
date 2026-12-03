@@ -127,53 +127,13 @@ export default function Hero({ frames, playDurationSeconds = 5 }: HeroProps) {
           {status === "completed" && (
             <motion.a
               key="scroll-down-hint"
-              href="#journey"
+              href="#invitation"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               aria-label="Scroll down to continue"
-              className="absolute bottom-7 inset-x-0 z-20 mx-auto flex w-fit min-h-[44px] flex-col items-center justify-center px-5 py-2 text-black/85 hover:text-black transition-colors"
-            >
-              <span className="text-[10px] font-medium uppercase tracking-[0.26em]">
-                Scroll down
-              </span>
-              <motion.svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                animate={prefersReducedMotion ? undefined : { y: [0, 4, 0] }}
-                transition={{
-                  duration: 1.8,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="mt-1.5"
-                aria-hidden="true"
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </motion.svg>
-            </motion.a>
-          )}
-        </AnimatePresence>
-
-        {/* "Scroll down" hint after sequence completes */}
-        <AnimatePresence>
-          {status === "completed" && (
-            <motion.a
-              key="scroll-down-hint"
-              href="#journey"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              aria-label="Scroll down to continue"
-              className="absolute bottom-7 inset-x-0 z-20 mx-auto flex w-fit min-h-[44px] flex-col items-center justify-center px-5 py-2 text-black/85 hover:text-black transition-colors"
+              className="absolute bottom-16 sm:bottom-14 inset-x-0 z-20 mx-auto flex w-fit min-h-[44px] flex-col items-center justify-center px-5 py-2 pb-[env(safe-area-inset-bottom)] text-black/85 hover:text-black transition-colors"
             >
               <span className="text-[10px] font-medium uppercase tracking-[0.26em]">
                 Scroll down

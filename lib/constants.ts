@@ -171,4 +171,4 @@ export const CLOSING_CONTENT = {
     "Assalamu Alaikum! We joyfully invite you to celebrate the Wedding of Jasalu Rahman & Rinsa Illiyas on 27 December 2026 at Alma Convention Center, Sulthan Bathery, Wayanad.",
 } as const;
 
-export const AUDIO_SRC = "/audio/music.mp3";
+export const AUDIO_SRC = "/audio/music.m4a";

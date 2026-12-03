@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import Hero from "@/components/Hero";
 import { FloatingNav } from "@/components/FloatingNav";
+import { MusicToggle } from "@/components/MusicToggle";
 import { Journey } from "@/components/Journey";
 import { Invitation } from "@/components/Invitation";
 import { Couple } from "@/components/Couple";
@@ -27,6 +28,7 @@ export default function HomePage() {
   return (
     <>
       <FloatingNav />
+      <MusicToggle />
 
       <main className="relative w-full overflow-x-clip">
         <Hero frames={frames} />

@@ -24,7 +24,7 @@ All copy, dates, venue details, and image paths are centralized in `lib/constant
 
 1. **Venue Photo**: Replace `public/images/venue.svg` with your `.jpg` or `.webp` photo, and update the path in `lib/constants.ts`.
 2. **Gallery ("Our Moments")**: Replace `public/images/gallery-1.svg` through `gallery-7.svg` with your photos and update `GALLERY_ITEMS` in `lib/constants.ts`.
-3. **Background Music**: Replace `public/audio/music.mp3` with a soft instrumental or nasheed track (muted by default; plays only when the guest taps the speaker button).
+3. **Background Music**: Replace `public/audio/music.m4a` (and/or `AUDIO_SRC` in `lib/constants.ts`) with a soft instrumental or nasheed track (autoplays on load or on the guest's first tap, with a speaker mute/unmute toggle).
 
 ## Deploying on Vercel
 
