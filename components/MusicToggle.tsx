@@ -13,13 +13,21 @@ export function MusicToggle() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
-    const audio = new Audio(AUDIO_SRC);
-    audio.loop = true;
-    audio.volume = 0.35;
-    audio.preload = "auto";
-    audioRef.current = audio;
+    const audio = audioRef.current;
+    if (!audio) return;
 
+    audio.volume = 0.35;
     let disposed = false;
+
+    const detachUnlockListeners = () => {
+      document.removeEventListener("pointerdown", unlockOnGesture, true);
+      document.removeEventListener("touchstart", unlockOnGesture, true);
+      document.removeEventListener("touchend", unlockOnGesture, true);
+      document.removeEventListener("click", unlockOnGesture, true);
+      document.removeEventListener("keydown", unlockOnGesture, true);
+    };
+
+    detachListenersRef.current = detachUnlockListeners;
 
     const handlePlay = () => {
       if (!disposed) {
@@ -27,19 +35,18 @@ export function MusicToggle() {
       }
     };
 
+    const handlePlaying = () => {
+      if (disposed) return;
+      unlockedRef.current = true;
+      detachUnlockListeners();
+      setIsPlaying(true);
+    };
+
     const handlePause = () => {
       if (!disposed) {
         setIsPlaying(false);
       }
     };
-
-    const detachUnlockListeners = () => {
-      window.removeEventListener("click", unlockOnGesture, true);
-      window.removeEventListener("touchend", unlockOnGesture, true);
-      window.removeEventListener("keydown", unlockOnGesture, true);
-    };
-
-    detachListenersRef.current = detachUnlockListeners;
 
     const attemptAutoplay = () => {
       if (disposed || unlockedRef.current || userPausedRef.current) return;
@@ -51,15 +58,39 @@ export function MusicToggle() {
             if (disposed) return;
             unlockedRef.current = true;
             detachUnlockListeners();
+            setIsPlaying(true);
           })
           .catch(() => {
-            if (!disposed) {
+            if (!disposed && audio.paused) {
               setIsPlaying(false);
             }
           });
       } else {
         unlockedRef.current = true;
         detachUnlockListeners();
+        setIsPlaying(true);
+      }
+    };
+
+    const handleCanPlay = () => {
+      if (
+        !disposed &&
+        !unlockedRef.current &&
+        !userPausedRef.current &&
+        audio.paused
+      ) {
+        attemptAutoplay();
+      }
+    };
+
+    const handleVisibilityOrPageShow = () => {
+      if (
+        !disposed &&
+        !unlockedRef.current &&
+        !userPausedRef.current &&
+        document.visibilityState === "visible"
+      ) {
+        attemptAutoplay();
       }
     };
 
@@ -75,17 +106,29 @@ export function MusicToggle() {
     }
 
     audio.addEventListener("play", handlePlay);
+    audio.addEventListener("playing", handlePlaying);
     audio.addEventListener("pause", handlePause);
+    audio.addEventListener("canplay", handleCanPlay);
+    document.addEventListener("visibilitychange", handleVisibilityOrPageShow);
+    window.addEventListener("pageshow", handleVisibilityOrPageShow);
 
-    window.addEventListener("click", unlockOnGesture, {
+    document.addEventListener("pointerdown", unlockOnGesture, {
       capture: true,
       passive: true,
     });
-    window.addEventListener("touchend", unlockOnGesture, {
+    document.addEventListener("touchstart", unlockOnGesture, {
       capture: true,
       passive: true,
     });
-    window.addEventListener("keydown", unlockOnGesture, {
+    document.addEventListener("touchend", unlockOnGesture, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("click", unlockOnGesture, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("keydown", unlockOnGesture, {
       capture: true,
       passive: true,
     });
@@ -97,9 +140,16 @@ export function MusicToggle() {
       detachUnlockListeners();
       detachListenersRef.current = null;
       audio.removeEventListener("play", handlePlay);
+      audio.removeEventListener("playing", handlePlaying);
       audio.removeEventListener("pause", handlePause);
+      audio.removeEventListener("canplay", handleCanPlay);
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityOrPageShow
+      );
+      window.removeEventListener("pageshow", handleVisibilityOrPageShow);
       audio.pause();
-      audioRef.current = null;
+      unlockedRef.current = false;
     };
   }, []);
 
@@ -126,49 +176,59 @@ export function MusicToggle() {
   };
 
   return (
-    <motion.button
-      ref={buttonRef}
-      type="button"
-      onClick={toggleMusic}
-      whileTap={{ scale: 0.94 }}
-      aria-label={isPlaying ? "Mute background music" : "Play background music"}
-      aria-pressed={isPlaying}
-      title={isPlaying ? "Mute music" : "Play soft music"}
-      className="fixed top-4 right-4 z-30 flex items-center justify-center w-11 h-11 rounded-full bg-cream-50/90 backdrop-blur-sm border border-sage-400/35 text-sage-700 shadow-card hover:bg-cream-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
-    >
-      {isPlaying ? (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-      ) : (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <line x1="23" y1="9" x2="17" y2="15" />
-          <line x1="17" y1="9" x2="23" y2="15" />
-        </svg>
-      )}
-    </motion.button>
+    <>
+      <audio
+        ref={audioRef}
+        src={AUDIO_SRC}
+        autoPlay
+        loop
+        preload="auto"
+        aria-hidden="true"
+      />
+      <motion.button
+        ref={buttonRef}
+        type="button"
+        onClick={toggleMusic}
+        whileTap={{ scale: 0.94 }}
+        aria-label={isPlaying ? "Mute background music" : "Play background music"}
+        aria-pressed={isPlaying}
+        title={isPlaying ? "Mute music" : "Play soft music"}
+        className="fixed top-4 right-4 z-30 flex items-center justify-center w-11 h-11 rounded-full bg-cream-50/90 backdrop-blur-sm border border-sage-400/35 text-sage-700 shadow-card hover:bg-cream-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
+      >
+        {isPlaying ? (
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        ) : (
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        )}
+      </motion.button>
+    </>
   );
 }
