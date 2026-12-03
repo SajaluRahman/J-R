@@ -43,7 +43,7 @@ export const HERO_CONTENT = {
 export const INVITATION_CONTENT = {
   lead: "WE JOYFULLY INVITE YOU TO CELEBRATE THE WEDDING OF OUR BELOVED",
   note: "With gratitude to Almighty Allah and the blessings of our elders, our families unite in prayer, joy, and togetherness.",
-  childWeddingImage: "/images/couple-child-wedding.jpg",
+  childWeddingImage: "/images/child2.jpeg",
   childWeddingAlt: "Young Jasalu and Rinsa in wedding attire",
   groomArabic: "جسالو",
   brideArabic: "رنسا",
